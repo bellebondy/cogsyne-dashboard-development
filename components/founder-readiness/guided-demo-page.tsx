@@ -33,12 +33,11 @@ export function GuidedDemoPage({ currentStep, completedSteps, disposition, onDis
   const activeResult = stepResults[currentStep]
   const visibleSteps = scenarioSteps.map((step, index) => ({ step, index })).filter(({ step }) => `${step.title} ${step.subtitle} ${step.description}`.toLowerCase().includes(searchTerm.toLowerCase()))
   const completedCount = completedSteps.length
-  const hasSimulatedSteps = scenarioSteps.some((_, index) => stepResults[index]?.source === "SIMULATED")
 
   return (
     <div className="page-stack">
       <SectionHeader eyebrow="TECHNICAL CAPSTONE · ORIGINAL TEST FIXTURE · FIVE STEPS" title="A performance gap leads to a talent decision." description="Follow the original technical case-handling scenario through F4 → F6 → Human Decision → F1 → F11. It is separate from the restaurant illustration and does not assess restaurant demand forecasting." />
-      <section className="guided-demo-hero"><div className="guided-demo-copy"><DataSourceBadge source={connectionMode === "live" ? "LIVE" : "SIMULATED"} /><h2>{connectionMode === "live" ? "Live factory workflow" : "Illustrative five-step walkthrough"}</h2><p>{connectionMode === "live" ? "The configured backend passed its connection and health checks. Actual responses are identified step by step; local scenario fixtures remain labeled simulated." : connectionMode === "checking" ? "Checking for a reachable backend. If factory services are not connected, the walkthrough runs with clearly labeled example responses." : "This walkthrough uses simulated example responses. Live factory services are not connected."}</p></div><div className="guided-controls"><button className="button button-dark" onClick={onRunNext} disabled={busy} aria-busy={runningStep !== null}><Play size={14} /> {runningStep !== null ? "Running step…" : "Run Next Step"}</button><button className="button button-outline" onClick={onRunAll} disabled={busy} aria-busy={runningAll}><CheckCircle2 size={14} /> {runningAll ? "Running all…" : "Run All"}</button><button className="button button-quiet" onClick={onReset} disabled={busy}><RotateCcw size={14} /> Reset</button></div></section>
+      <section className="guided-demo-hero"><div className="guided-demo-copy"><DataSourceBadge source={connectionMode === "live" ? "LIVE" : "SIMULATED"} /><h2>{connectionMode === "live" ? "Live factory workflow" : "Illustrative five-step walkthrough"}</h2><p>{connectionMode === "live" ? "The configured backend passed its connection and health checks. Actual responses are identified step by step; local scenario fixtures remain labeled simulated." : connectionMode === "checking" ? "Checking for a reachable backend. If factory services are not connected, the walkthrough runs with clearly labeled example responses." : "Live factory backend not connected — Illustrative Walkthrough active. Workflow steps use clearly labeled simulated examples."}</p></div><div className="guided-controls"><button className="button button-dark" onClick={onRunNext} disabled={busy} aria-busy={runningStep !== null}><Play size={14} /> {runningStep !== null ? "Running step…" : "Run Next Step"}</button><button className="button button-outline" onClick={onRunAll} disabled={busy} aria-busy={runningAll}><CheckCircle2 size={14} /> {runningAll ? "Running all…" : "Run All"}</button><button className="button button-quiet" onClick={onReset} disabled={busy}><RotateCcw size={14} /> Reset</button></div></section>
       <div className="run-progress" role="progressbar" aria-label="Guided demo progress" aria-valuemin={0} aria-valuemax={scenarioSteps.length} aria-valuenow={completedCount}><span style={{ width: `${(completedCount / scenarioSteps.length) * 100}%` }} /></div>
       <p className="demo-run-message" role="status">{runMessage}</p>
       <div className="guided-layout">
@@ -49,8 +48,9 @@ export function GuidedDemoPage({ currentStep, completedSteps, disposition, onDis
               const result = stepResults[index]
               const completed = Boolean(result?.successful)
               const focused = currentStep === index
-              const status = result ? completed ? `${result.source} · COMPLETE` : `${result.source} · STOPPED${result.request.httpStatus ? ` · HTTP ${result.request.httpStatus}` : ""}` : focused ? "CURRENT" : "NOT RUN"
-              return <button key={step.id} className={`guided-step ${focused ? "current" : ""} ${completed ? "completed" : ""} ${result && !completed ? "failed" : ""}`} onClick={() => onSelectStep(index)} aria-current={focused ? "step" : undefined}>
+              const isRunning = busy && focused && (runningAll || runningStep === index)
+              const status = result ? completed ? `${result.source} · COMPLETE` : `${result.source} · STOPPED${result.request.httpStatus ? ` · HTTP ${result.request.httpStatus}` : ""}` : isRunning ? "RUNNING NOW" : focused ? "UP NEXT" : "NOT RUN"
+              return <button key={step.id} className={`guided-step ${focused ? "current" : ""} ${isRunning ? "running" : ""} ${completed ? "completed" : ""} ${result && !completed ? "failed" : ""}`} onClick={() => onSelectStep(index)} aria-current={focused ? "step" : undefined}>
                 <span className="guided-step-number">{completed ? <CheckCircle2 size={16} /> : `0${index + 1}`}</span>
                 <span className="guided-step-copy"><strong>{step.title}</strong><small>{step.subtitle}</small></span>
                 <span className="guided-step-status">{status}</span>
@@ -73,17 +73,17 @@ export function GuidedDemoPage({ currentStep, completedSteps, disposition, onDis
         </section>
       </div>
       {completedCount === scenarioSteps.length && <section className="panel capstone-final-summary" aria-labelledby="capstone-final-summary-title">
-        <div className="panel-heading"><div><div className="overline">FIVE-STEP SUMMARY</div><h2 id="capstone-final-summary-title">Illustrative case-handling outcome</h2></div><DataSourceBadge source="SIMULATED" /></div>
-        <p className="panel-intro">This audience-facing recap uses the fixed scenario fixture and the browser-only decision. Step-by-step backend provenance is shown above; this summary is not an official assurance result.</p>
+        <div className="capstone-completion-heading"><div><div className="overline">SIMULATED · FIVE-STEP SUMMARY</div><h2 id="capstone-final-summary-title">Walkthrough Complete — 5 of 5 Steps</h2></div><DataSourceBadge source="SIMULATED" /></div>
+        <p className="capstone-summary-intro">A clear recap of the original objective, the illustrative performance gap, your human decision, and a suggested next step. All items below are simulated; this is not a live factory assessment or an official assurance result.</p>
         <dl className="capstone-summary-grid">
-          <div><dt>Original objective</dt><dd>{demoScenario.objective}</dd></div>
-          <div><dt>Performance gap</dt><dd>{demoScenario.observedMinutes} min observed vs {demoScenario.targetMinutes} min target · +{demoScenario.observedMinutes - demoScenario.targetMinutes} min per case</dd></div>
-          <div><dt>Human decision</dt><dd>{getHumanDispositionLabel(disposition)} · stored in browser state only</dd></div>
-          <div><dt>Example next step</dt><dd>{getIllustrativeNextStep(disposition)}</dd></div>
+          <div className="summary-objective"><dt>Original objective</dt><dd>{demoScenario.objective}</dd></div>
+          <div className="summary-performance-gap"><dt>Illustrative performance gap</dt><dd><strong>+{demoScenario.observedMinutes - demoScenario.targetMinutes} minute</strong><span>per case above target</span></dd><p>{demoScenario.observedMinutes} minutes observed · {demoScenario.targetMinutes} minutes target</p></div>
+          <div><dt>Human decision</dt><dd>{getHumanDispositionLabel(disposition)} · selected for this simulated walkthrough</dd></div>
+          <div><dt>Suggested next step</dt><dd>{getIllustrativeNextStep(disposition)}</dd></div>
         </dl>
-        <p className="capstone-summary-provenance">{hasSimulatedSteps || connectionMode !== "live" ? "Illustrative walkthrough · no live factory service results are implied." : "Scenario recap is illustrative; actual factory responses are labeled on their individual steps."}</p>
+        <p className="capstone-summary-provenance">SIMULATED · Scenario values and human choice are illustrative only. No official assurance result is claimed.</p>
       </section>}
-      <FactoryHealthPanel healthRequest={healthRequest} healthPayload={healthPayload} configRequest={configRequest} configPayload={configPayload} onRefresh={onRefreshServices} refreshing={refreshing} actionsDisabled={busy} />
+      <FactoryHealthPanel healthRequest={healthRequest} healthPayload={healthPayload} configRequest={configRequest} configPayload={configPayload} onRefresh={onRefreshServices} refreshing={refreshing} actionsDisabled={busy} presentationMode connectionMode={connectionMode} />
       <div className="scenario-caution"><CircleHelp size={15} aria-hidden="true" /><span>Reset clears the walkthrough and human choice from browser memory. It does not send a reset request to factory services.</span></div>
     </div>
   )

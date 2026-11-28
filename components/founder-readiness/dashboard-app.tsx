@@ -302,7 +302,8 @@ function DashboardAppShell() {
     setActive(view)
   }
   const completedSteps = Object.entries(stepResults).filter(([, result]) => result?.successful).map(([index]) => Number(index))
-  const footerStatus = !healthRequest ? "SERVICE STATUS NOT CHECKED" : healthRequest.upstreamResponded ? healthRequest.ok ? "BACKEND HEALTH RESPONSE RECEIVED" : `BACKEND RESPONDED · HTTP ${healthRequest.httpStatus ?? "—"}` : "BACKEND UNAVAILABLE"
+  const illustrativeDemoStatus = active === "demo" && connectionMode === "simulated"
+  const footerStatus = illustrativeDemoStatus ? "ILLUSTRATIVE WALKTHROUGH ACTIVE" : !healthRequest ? "SERVICE STATUS NOT CHECKED" : healthRequest.upstreamResponded ? healthRequest.ok ? "BACKEND HEALTH RESPONSE RECEIVED" : `BACKEND RESPONDED · HTTP ${healthRequest.httpStatus ?? "—"}` : "BACKEND UNAVAILABLE"
   const searchable = active === "overview" || active === "demo" || active === "showcase" || active === "evidence" || active === "capstone-evidence"
   const isRestaurantDemo = isExampleMode
   const contextLabel = isCapstoneMode
@@ -416,7 +417,7 @@ function DashboardAppShell() {
         </nav>
         <div className="content-area">
           {content}
-          <footer className="main-footer"><span>© 2026 Cogsyne AI <i>·</i> AI transformation planning</span>{["evidence", "capstone-evidence", "showcase", "demo"].includes(active) && <span><span className={`footer-status-dot ${healthRequest ? healthRequest.upstreamResponded ? healthRequest.ok ? "connected" : "response" : "disconnected" : "unchecked"}`} /> {footerStatus}</span>}</footer>
+          <footer className="main-footer"><span>© 2026 Cogsyne AI <i>·</i> AI transformation planning</span>{["evidence", "capstone-evidence", "showcase", "demo"].includes(active) && <span><span className={`footer-status-dot ${illustrativeDemoStatus ? "illustrative" : healthRequest ? healthRequest.upstreamResponded ? healthRequest.ok ? "connected" : "response" : "disconnected" : "unchecked"}`} /> {footerStatus}</span>}</footer>
         </div>
       </main>
       <FranklinChat pageId={active} />

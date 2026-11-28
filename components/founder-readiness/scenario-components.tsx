@@ -1,6 +1,6 @@
 import { CircleCheck, CircleDot, CircleHelp, CircleX, Minus, RefreshCw } from "lucide-react"
 import { demoScenario, factories, getHumanDispositionLabel, humanDispositions, scenarioSteps, type DemoStepId, type HumanDisposition } from "@/lib/founder-demo-data"
-import { factoryPorts, getApiError, getExecuteTraceHttpStatus, getFactoryHealth, getResponseValue, type ApiRequestResult, type StepExecutionResult } from "@/lib/demo-api"
+import { factoryPorts, getApiError, getExecuteTraceHttpStatus, getFactoryHealth, getResponseValue, type ApiRequestResult, type DemoConnectionMode, type StepExecutionResult } from "@/lib/demo-api"
 import { DataSourceBadge } from "./shared"
 
 export function HumanDispositionSelector({ disposition, onChange }: { disposition: HumanDisposition | null; onChange: (value: HumanDisposition | null) => void }) {
@@ -95,7 +95,7 @@ export function ApiResponseDetails({ stepId, result }: { stepId: DemoStepId; res
   )
 }
 
-export function FactoryHealthPanel({ compact = false, healthRequest = null, healthPayload = null, configRequest = null, configPayload = null, onRefresh, refreshing = false, actionsDisabled = false, technicalDetails = true }: {
+export function FactoryHealthPanel({ compact = false, healthRequest = null, healthPayload = null, configRequest = null, configPayload = null, onRefresh, refreshing = false, actionsDisabled = false, technicalDetails = true, presentationMode = false, connectionMode = "checking" }: {
   compact?: boolean
   healthRequest?: ApiRequestResult | null
   healthPayload?: unknown
@@ -105,21 +105,38 @@ export function FactoryHealthPanel({ compact = false, healthRequest = null, heal
   refreshing?: boolean
   actionsDisabled?: boolean
   technicalDetails?: boolean
+  presentationMode?: boolean
+  connectionMode?: DemoConnectionMode
 }) {
   const hasHealthResponse = Boolean(healthRequest?.upstreamResponded && healthRequest.ok)
+  const connectionMessage = connectionMode === "checking"
+    ? "Checking the live factory backend — the illustrative walkthrough is available while status is checked."
+    : connectionMode === "live"
+      ? "Live factory backend connected — live workflow is available."
+      : "Live factory backend not connected — Illustrative Walkthrough active."
   return (
     <section className={`panel factory-health-panel ${compact ? "compact" : ""}`}>
-      <div className="panel-heading"><div><div className="overline">DEMO BACKEND STATUS</div><h2>Assessment service health</h2></div><div className="health-panel-actions">{hasHealthResponse && <DataSourceBadge source="LIVE" />}{onRefresh && <button className="button button-quiet health-refresh" onClick={onRefresh} disabled={refreshing || actionsDisabled}><RefreshCw size={13} /> {refreshing ? "Checking…" : "Re-check services"}</button>}</div></div>
-      <p className="panel-intro">{!healthRequest ? technicalDetails ? "Factory health has not been checked yet. Use Re-check services to request GET /api/health." : "Service availability has not been checked yet." : hasHealthResponse ? technicalDetails ? "Status below is parsed from the actual GET /api/health response." : "The configured backend returned a health response. Individual service statuses may still be unreported." : technicalDetails ? healthRequest.error ?? "The health endpoint did not return a successful response." : healthRequest.upstreamResponded ? "The backend responded but could not confirm a successful service health check. Technical details are available in the Capstone Showcase." : "The demo services could not be reached from this environment. No service status is available."}</p>
-      <div className="health-list">{factories.map((factory) => {
-        const status = hasHealthResponse ? getFactoryHealth(healthPayload, factory.id) : "unknown"
-        const unavailable = Boolean(healthRequest && !hasHealthResponse)
-        const label = status === "online" ? "Online" : status === "offline" ? "Offline" : unavailable ? "Unavailable" : healthRequest ? "Not reported" : "Not checked"
-        const Icon = status === "online" ? CircleCheck : status === "offline" ? CircleX : unavailable ? CircleHelp : Minus
-        return <div className="health-row" key={factory.id}><span className={`health-unchecked health-icon-${status}`}><Icon size={13} /></span><span className="health-factory"><strong>{technicalDetails ? `${factory.id} · ${factory.name}` : factory.name}</strong><small>{technicalDetails ? `${factory.team} · port ${factoryPorts[factory.id]}` : "Status from configured demo backend"}</small></span><span className={`health-status health-status-${status}`}>{label}</span></div>
-      })}</div>
-      {technicalDetails && (healthRequest || configRequest) && <div className="health-api-summary">{healthRequest && <RequestStatus request={healthRequest} />}{configRequest && <details className="config-response-details"><summary>GET /api/config · {configRequest.httpStatus === null ? "No HTTP status" : `HTTP ${configRequest.httpStatus}`}</summary><div>{configRequest.upstreamResponded ? <DataSourceBadge source="LIVE" /> : <p className="api-error-message">{configRequest.error}</p>}<pre>{formatValue(configPayload)}</pre></div></details>}</div>}
-      {!compact && technicalDetails && <p className="health-footnote"><CircleHelp size={14} /> A service is marked LIVE only when health data comes from the configured Factory Services. Configured ports: F4 · 3004, F6 · 3006, F1 · 3001, F11 · 3011.</p>}
+      <div className="panel-heading"><div><div className="overline">{presentationMode ? "CONNECTION STATUS" : "DEMO BACKEND STATUS"}</div><h2>{presentationMode ? "Live factory backend" : "Assessment service health"}</h2></div><div className="health-panel-actions">{!presentationMode && hasHealthResponse && <DataSourceBadge source="LIVE" />}{onRefresh && <button className="button button-quiet health-refresh" onClick={onRefresh} disabled={refreshing || actionsDisabled}><RefreshCw size={13} /> {refreshing ? "Checking…" : "Re-check services"}</button>}</div></div>
+      {presentationMode ? <p className={`demo-connection-note ${connectionMode === "live" ? "connected" : ""}`} role="status">{connectionMessage}</p> : <>
+        <p className="panel-intro">{!healthRequest ? technicalDetails ? "Factory health has not been checked yet. Use Re-check services to request GET /api/health." : "Service availability has not been checked yet." : hasHealthResponse ? technicalDetails ? "Status below is parsed from the actual GET /api/health response." : "The configured backend returned a health response. Individual service statuses may still be unreported." : technicalDetails ? healthRequest.error ?? "The health endpoint did not return a successful response." : healthRequest.upstreamResponded ? "The backend responded but could not confirm a successful service health check. Technical details are available in the Capstone Showcase." : "The demo services could not be reached from this environment. No service status is available."}</p>
+        <div className="health-list">{factories.map((factory) => {
+          const status = hasHealthResponse ? getFactoryHealth(healthPayload, factory.id) : "unknown"
+          const unavailable = Boolean(healthRequest && !hasHealthResponse)
+          const label = status === "online" ? "Online" : status === "offline" ? "Offline" : unavailable ? "Unavailable" : healthRequest ? "Not reported" : "Not checked"
+          const Icon = status === "online" ? CircleCheck : status === "offline" ? CircleX : unavailable ? CircleHelp : Minus
+          return <div className="health-row" key={factory.id}><span className={`health-unchecked health-icon-${status}`}><Icon size={13} /></span><span className="health-factory"><strong>{technicalDetails ? `${factory.id} · ${factory.name}` : factory.name}</strong><small>{technicalDetails ? `${factory.team} · port ${factoryPorts[factory.id]}` : "Status from configured demo backend"}</small></span><span className={`health-status health-status-${status}`}>{label}</span></div>
+        })}</div>
+        {technicalDetails && (healthRequest || configRequest) && <div className="health-api-summary">{healthRequest && <RequestStatus request={healthRequest} />}{configRequest && <details className="config-response-details"><summary>GET /api/config · {configRequest.httpStatus === null ? "No HTTP status" : `HTTP ${configRequest.httpStatus}`}</summary><div>{configRequest.upstreamResponded ? <DataSourceBadge source="LIVE" /> : <p className="api-error-message">{configRequest.error}</p>}<pre>{formatValue(configPayload)}</pre></div></details>}</div>}
+        {!compact && technicalDetails && <p className="health-footnote"><CircleHelp size={14} /> A service is marked LIVE only when health data comes from the configured Factory Services. Configured ports: F4 · 3004, F6 · 3006, F1 · 3001, F11 · 3011.</p>}
+      </>}
+      {presentationMode && (healthRequest || configRequest) && <details className="technical-diagnostics"><summary>Technical Diagnostics</summary><div className="technical-diagnostics-grid">
+        {healthRequest && <DiagnosticResponse title="Assessment service health · GET /api/health" request={healthRequest} />}
+        {configRequest && <DiagnosticResponse title="Backend configuration · GET /api/config" request={configRequest} />}
+      </div><p className="technical-diagnostics-note">Captured request status and response bodies are shown as received. These diagnostics do not change the illustrative walkthrough results.</p></details>}
     </section>
   )
+}
+
+function DiagnosticResponse({ title, request }: { title: string; request: ApiRequestResult }) {
+  return <section className="technical-diagnostic-response"><h3>{title}</h3><RequestStatus request={request} />{request.error && <p className="api-error-message">{request.error}</p>}<div className="api-response-field"><strong>Captured response body</strong><pre>{formatValue(request.payload)}</pre></div></section>
 }
