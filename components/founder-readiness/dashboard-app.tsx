@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, Search, X } from "lucide-react"
 import { factories, scenarioSteps, type FactoryId, type HumanDisposition, type ViewId } from "@/lib/founder-demo-data"
-import { getApiError, getBackendStatus, getUpdatedWorkflowState, isJsonObject, isSuccessfulStepResponse, type ApiRequestResult, type JsonObject, type StepExecutionResult } from "@/lib/demo-api"
+import { createIllustrativeStepResult, getApiError, getBackendStatus, getUpdatedWorkflowState, isJsonObject, isSuccessfulStepResponse, type ApiRequestResult, type DemoConnectionMode, type JsonObject, type StepExecutionResult } from "@/lib/demo-api"
 import { FactoryPage } from "./factory-page"
 import { GuidedDemoPage } from "./guided-demo-page"
 import { HumanDecisionPage } from "./human-decision-page"
@@ -42,7 +42,13 @@ function DashboardAppShell() {
   const capstoneReturnViewRef = useRef<ViewId>("overview")
   const capstoneReturnModeRef = useRef(mode === "example" ? "example" : "customer")
   const [disposition, setDisposition] = useState<HumanDisposition | null>(null)
-  const [runMessage, setRunMessage] = useState("Ready to connect to the Cogsyne AI demo backend.")
+  const [runMessage, setRunMessage] = useState("Checking for a reachable demo backend. An illustrative walkthrough is available when it is unavailable.")
+  const [connectionMode, setConnectionMode] = useState<DemoConnectionMode>("checking")
+  const connectionModeRef = useRef<DemoConnectionMode>("checking")
+  const updateConnectionMode = (mode: DemoConnectionMode) => {
+    connectionModeRef.current = mode
+    setConnectionMode(mode)
+  }
   const [configRequest, setConfigRequest] = useState<ApiRequestResult | null>(null)
   const [healthRequest, setHealthRequest] = useState<ApiRequestResult | null>(null)
   const [configPayload, setConfigPayload] = useState<unknown>(null)
@@ -95,7 +101,8 @@ function DashboardAppShell() {
   const refreshServices = async () => {
     if (busyAction !== null) return
     setBusyAction("checking")
-    setRunMessage("Checking the Backend Connection and Factory Services health...")
+    updateConnectionMode("checking")
+    setRunMessage("Checking the demo backend and factory service health...")
     const [configResult, healthResult] = await Promise.all([
       callDemoApi("config"),
       callDemoApi("health"),
@@ -104,10 +111,12 @@ function DashboardAppShell() {
     setHealthRequest(healthResult)
     setConfigPayload(configResult.payload)
     setHealthPayload(healthResult.payload)
-    if (healthResult.upstreamResponded && healthResult.ok) {
-      setRunMessage(`Services checked. Config HTTP ${configResult.httpStatus ?? "—"}; health HTTP ${healthResult.httpStatus ?? "—"}.`)
+    const backendReachable = configResult.upstreamResponded && configResult.ok && healthResult.upstreamResponded && healthResult.ok
+    updateConnectionMode(backendReachable ? "live" : "simulated")
+    if (backendReachable) {
+      setRunMessage(`Live backend reachable. Config HTTP ${configResult.httpStatus ?? "—"}; health HTTP ${healthResult.httpStatus ?? "—"}.`)
     } else {
-      setRunMessage(healthResult.error ?? "Could not check factory services. Configure DEMO_API_BASE_URL and verify backend reachability.")
+      setRunMessage("This walkthrough uses simulated example responses. Live factory services are not connected.")
     }
     setBusyAction(null)
   }
@@ -127,16 +136,29 @@ function DashboardAppShell() {
       : stateBeforeStep
 
     setCurrentStep(index)
-    setRunMessage(`Running ${scenarioSteps[index].title} through the configured demo workflow...`)
-    const request = await callDemoApi(`step/${index + 1}`, "POST", stateForRequest)
-    const payload = isJsonObject(request.payload) ? request.payload : null
-    const successful = isSuccessfulStepResponse(payload, request.ok)
-    const execution: StepExecutionResult = {
-      request,
-      payload,
-      successful,
-      backendStatus: getBackendStatus(payload),
+    const activeConnectionMode = connectionModeRef.current
+    setRunMessage(activeConnectionMode === "live" ? `Running ${scenarioSteps[index].title} through the live demo workflow...` : `Running ${scenarioSteps[index].title} in the illustrative walkthrough...`)
+    let execution: StepExecutionResult
+    if (activeConnectionMode === "live") {
+      const request = await callDemoApi(`step/${index + 1}`, "POST", stateForRequest)
+      if (!request.upstreamResponded) {
+        updateConnectionMode("simulated")
+        execution = createIllustrativeStepResult(index, stateForRequest, disposition)
+        setRunMessage("The live backend could not be reached. Continuing with simulated example responses; live factory services are not connected.")
+      } else {
+        const payload = isJsonObject(request.payload) ? request.payload : null
+        execution = {
+          request,
+          payload,
+          successful: isSuccessfulStepResponse(payload, request.ok),
+          backendStatus: getBackendStatus(payload),
+          source: "LIVE",
+        }
+      }
+    } else {
+      execution = createIllustrativeStepResult(index, stateForRequest, disposition)
     }
+    const { request, payload, successful } = execution
 
     setStepResults((current) => {
       const next = { ...current, [index]: execution }
@@ -160,7 +182,9 @@ function DashboardAppShell() {
     workflowStateSnapshotsRef.current[index] = updatedState
     workflowStateRef.current = updatedState
     setCurrentStep(Math.min(index + 1, scenarioSteps.length - 1))
-    setRunMessage(`${scenarioSteps[index].title} completed with a backend response (${request.httpStatus ? `HTTP ${request.httpStatus}` : "status unavailable"}).`)
+    setRunMessage(execution.source === "LIVE"
+      ? `${scenarioSteps[index].title} completed with an actual backend response (HTTP ${request.httpStatus ?? "status unavailable"}).`
+      : `${scenarioSteps[index].title} completed with an illustrative simulated response. No factory request was sent.`)
     return true
   }
 
@@ -180,7 +204,7 @@ function DashboardAppShell() {
     const nextStep = scenarioSteps.findIndex((_, index) => !stepResults[index]?.successful)
     if (nextStep === -1) {
       setCurrentStep(scenarioSteps.length - 1)
-      setRunMessage("All five workflow steps have successful backend responses. Reset to start a fresh run.")
+      setRunMessage("All five steps are complete. Review each step’s provenance or reset to start a fresh run.")
       return
     }
     void runSingleStep(nextStep)
@@ -203,7 +227,7 @@ function DashboardAppShell() {
         successfulSteps.add(index)
       }
       setCurrentStep(scenarioSteps.length - 1)
-      setRunMessage("All five workflow steps completed with backend responses.")
+      setRunMessage("All five steps are complete. Review each result’s provenance; illustrative results are simulated examples, not live factory output.")
     } finally {
       setBusyAction(null)
     }
@@ -222,6 +246,7 @@ function DashboardAppShell() {
     setDisposition(null)
     setRunMessage("Workflow reset in this browser. No backend reset endpoint is provided; the next run starts with an empty state object.")
     setActive("demo")
+    window.scrollTo({ top: 0, behavior: "instant" })
   }
 
   const openDemo = () => {
@@ -277,7 +302,8 @@ function DashboardAppShell() {
     setActive(view)
   }
   const completedSteps = Object.entries(stepResults).filter(([, result]) => result?.successful).map(([index]) => Number(index))
-  const footerStatus = !healthRequest ? "SERVICE STATUS NOT CHECKED" : healthRequest.upstreamResponded ? healthRequest.ok ? "BACKEND HEALTH RESPONSE RECEIVED" : `BACKEND RESPONDED · HTTP ${healthRequest.httpStatus ?? "—"}` : "BACKEND UNAVAILABLE"
+  const illustrativeDemoStatus = active === "demo" && connectionMode === "simulated"
+  const footerStatus = illustrativeDemoStatus ? "ILLUSTRATIVE WALKTHROUGH ACTIVE" : !healthRequest ? "SERVICE STATUS NOT CHECKED" : healthRequest.upstreamResponded ? healthRequest.ok ? "BACKEND HEALTH RESPONSE RECEIVED" : `BACKEND RESPONDED · HTTP ${healthRequest.httpStatus ?? "—"}` : "BACKEND UNAVAILABLE"
   const searchable = active === "overview" || active === "demo" || active === "showcase" || active === "evidence" || active === "capstone-evidence"
   const isRestaurantDemo = isExampleMode
   const contextLabel = isCapstoneMode
@@ -317,7 +343,7 @@ function DashboardAppShell() {
   ) : active === "people" ? (
     <PeopleResourcesPage onNavigate={navigateTo} />
   ) : (active === "evidence" || active === "capstone-evidence") ? (
-    <EvidenceActivityPage configRequest={configRequest} healthRequest={healthRequest} stepResults={stepResults} disposition={disposition} searchTerm={search} onNavigate={navigateTo} />
+    <EvidenceActivityPage configRequest={configRequest} healthRequest={healthRequest} stepResults={stepResults} disposition={disposition} connectionMode={connectionMode} searchTerm={search} onNavigate={navigateTo} />
   ) : active === "showcase" && showCapstone ? (
     <CapstoneShowcasePage
       onNavigate={navigateTo}
@@ -351,13 +377,14 @@ function DashboardAppShell() {
       configPayload={configPayload}
       healthPayload={healthPayload}
       onRefreshServices={() => { void refreshServices() }}
+      connectionMode={connectionMode}
       busy={busyAction !== null}
       refreshing={busyAction === "checking"}
       runningAll={busyAction === "all"}
       runningStep={typeof busyAction === "number" ? busyAction : null}
     />
   ) : active === "capstone-decision" ? (
-    <HumanDecisionPage disposition={disposition} onDispositionChange={changeDisposition} onNavigate={navigateTo} />
+    <HumanDecisionPage disposition={disposition} onDispositionChange={changeDisposition} onNavigate={navigateTo} connectionMode={connectionMode} />
   ) : active === "decision" ? (
     <PlanningDecisionPage onNavigate={navigateTo} />
   ) : active === "example" ? (
@@ -381,7 +408,7 @@ function DashboardAppShell() {
           <div className="breadcrumb"><span>{contextLabel}</span>{isRestaurantDemo && <span className="context-mode-badge demo-chip">FICTIONAL DEMO</span>}{isCapstoneMode && <span className="context-mode-badge demo-chip">TECHNICAL FIXTURE</span>}<span className="breadcrumb-slash">/</span><b>{viewLabels[active]}</b></div>
           <div className="topbar-actions">
             {searchable ? <label className="search-field"><Search size={16} aria-hidden="true" /><input aria-label="Search the current page" placeholder={searchPlaceholder} value={search} onChange={(event) => setSearch(event.target.value)} />{search && <button type="button" className="search-clear" onClick={() => setSearch("")} aria-label="Clear search"><X size={13} aria-hidden="true" /></button>}</label> : <span className="topbar-workspace-label">{topbarContextLabel}</span>}
-            {mode !== "customer" ? <button type="button" className="return-workspace-button" onClick={returnToWorkspace}><ArrowLeft size={15} aria-hidden="true" /><span>Return to My Workspace</span></button> : <ExploreDemoMenu onExplore={openExample} />}
+            {mode !== "customer" ? <button type="button" className="return-workspace-button" onClick={returnToWorkspace} aria-label="Return to My Workspace"><ArrowLeft size={15} aria-hidden="true" /><span>Return to My Workspace</span></button> : <ExploreDemoMenu onExplore={openExample} />}
             <ThemeToggle />
           </div>
         </header>
@@ -390,7 +417,7 @@ function DashboardAppShell() {
         </nav>
         <div className="content-area">
           {content}
-          <footer className="main-footer"><span>© 2026 Cogsyne AI <i>·</i> AI transformation planning</span>{["evidence", "capstone-evidence", "showcase", "demo"].includes(active) && <span><span className={`footer-status-dot ${healthRequest ? healthRequest.upstreamResponded ? healthRequest.ok ? "connected" : "response" : "disconnected" : "unchecked"}`} /> {footerStatus}</span>}</footer>
+          <footer className="main-footer"><span>© 2026 Cogsyne AI <i>·</i> AI transformation planning</span>{["evidence", "capstone-evidence", "showcase", "demo"].includes(active) && <span><span className={`footer-status-dot ${illustrativeDemoStatus ? "illustrative" : healthRequest ? healthRequest.upstreamResponded ? healthRequest.ok ? "connected" : "response" : "disconnected" : "unchecked"}`} /> {footerStatus}</span>}</footer>
         </div>
       </main>
       <FranklinChat pageId={active} />

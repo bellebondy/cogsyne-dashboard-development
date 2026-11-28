@@ -131,7 +131,7 @@ export function OverviewPage({ onNavigate, onDemo, onRefreshServices, searchTerm
           const result = stepResults[index]
           const title = ["Define initiative", "Review performance", "Human decision", "Assess workforce", "Review talent recommendation"][index]
           const Icon = result?.successful ? CircleCheck : result ? CircleX : CircleMinus
-          const status = result?.successful ? "Backend response received" : result ? "Request stopped" : "Not run"
+          const status = !result ? "Not run" : result.source === "SIMULATED" ? "Illustrative response received" : result.successful ? "Backend response received" : "Backend request stopped"
           return <button key={step.id} className="business-workflow-step" onClick={() => onNavigate(step.view)}>
             <span className="business-workflow-index">0{index + 1}</span><strong>{title}</strong><small>{status}</small><Icon size={15} aria-hidden="true" />
           </button>

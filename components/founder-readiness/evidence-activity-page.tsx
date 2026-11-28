@@ -1,6 +1,6 @@
 import { ArrowRight, CircleHelp, Clock3, FileText } from "lucide-react"
 import { demoScenario, getHumanDispositionLabel, type HumanDisposition, type ViewId } from "@/lib/founder-demo-data"
-import { getDemoActivity, type ApiRequestResult, type StepExecutionResult } from "@/lib/demo-api"
+import { getDemoActivity, type ApiRequestResult, type DemoConnectionMode, type StepExecutionResult } from "@/lib/demo-api"
 import { DataSourceBadge } from "./shared"
 import { useInitiativeWorkspace } from "@/lib/initiative-workspace"
 import { EvidenceChecklist } from "./evidence-checklist"
@@ -10,11 +10,12 @@ type EvidenceActivityPageProps = {
   healthRequest: ApiRequestResult | null
   stepResults: Partial<Record<number, StepExecutionResult>>
   disposition: HumanDisposition | null
+  connectionMode: DemoConnectionMode
   searchTerm: string
   onNavigate: (id: ViewId) => void
 }
 
-export function EvidenceActivityPage({ configRequest, healthRequest, stepResults, disposition, searchTerm, onNavigate }: EvidenceActivityPageProps) {
+export function EvidenceActivityPage({ configRequest, healthRequest, stepResults, disposition, connectionMode, searchTerm, onNavigate }: EvidenceActivityPageProps) {
   const { selectedDraft, isExampleMode, isCapstoneMode } = useInitiativeWorkspace()
   const query = searchTerm.trim().toLowerCase()
   const allActivity = getDemoActivity(configRequest, healthRequest, stepResults)
@@ -78,7 +79,7 @@ export function EvidenceActivityPage({ configRequest, healthRequest, stepResults
 
       {isCapstoneMode && <section className="panel evidence-session-note">
         <div><div className="overline">LOCAL WORKFLOW STATE</div><h2>Human disposition</h2></div>
-        <p>{disposition ? `The selected demo choice is “${getHumanDispositionLabel(disposition)}.” It is held in browser memory and is sent with the third workflow request only when run.` : "No decision choice has been selected. A choice made on the decision page is held in browser memory; it is not a backend decision until sent with the third workflow request."}</p>
+        <p>{disposition ? `The selected demo choice is “${getHumanDispositionLabel(disposition)}.” It remains in browser memory only${connectionMode === "live" ? " and is included only if the live third workflow step is run" : "; the illustrative walkthrough does not send it to a service"}.` : "No decision choice has been selected. Any choice remains in browser memory only; the illustrative walkthrough never sends it to a service."}</p>
         <span className="evidence-source-note"><CircleHelp size={15} aria-hidden="true" /> Selecting a disposition does not authorize a hire, assignment, or production action.</span>
       </section>}
     </div>

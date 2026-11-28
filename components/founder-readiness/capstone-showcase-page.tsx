@@ -81,11 +81,11 @@ export function CapstoneShowcasePage({ onNavigate, stepResults, healthRequest, h
 
       <section className="panel showcase-workflow-panel">
         <div className="panel-heading"><div><div className="overline">WORKING FIVE-STEP DEMONSTRATION</div><h2>F4 Project → F6 Performance → Human Decision → F1 People → F11 Talent</h2></div><button className="text-button" onClick={() => onNavigate("demo")}>View guided demo <ArrowRight size={14} aria-hidden="true" /></button></div>
-        <p className="panel-intro">The dashboard orchestrates these calls sequentially through its server-side API proxy. Factory services do not call one another. Only the request results shown here are live backend activity. This original technical test fixture uses a 10-minute baseline, 8-minute target, and 9-minute simulated observation; it does not assess the restaurant illustration.</p>
+        <p className="panel-intro">When a configured backend is reachable, workflow requests run sequentially through the server-side proxy and show actual provenance. Otherwise, the five steps switch to an illustrative walkthrough with deterministic example responses. This original technical test fixture uses a 10-minute baseline, 8-minute target, and 9-minute simulated observation; it does not assess the restaurant illustration.</p>
         <div className="showcase-workflow-steps">
           {scenarioSteps.map((step, index) => {
             const result = stepResults[index]
-            const status = result?.successful ? "Backend response received" : result ? "Request stopped" : "Not run in this session"
+            const status = !result ? "Not run in this session" : result.source === "SIMULATED" ? "Illustrative response received" : result.successful ? "Backend response received" : "Backend request stopped"
             return <button type="button" className="showcase-workflow-step" key={step.id} onClick={() => onNavigate(step.view)}>
               <span className="showcase-step-index">0{index + 1}</span>
               <span className="workflow-step-code">{step.id === "decision" ? "HUMAN" : step.id}</span>
@@ -94,7 +94,7 @@ export function CapstoneShowcasePage({ onNavigate, stepResults, healthRequest, h
             </button>
           })}
         </div>
-        <div className="showcase-governance"><ShieldCheck size={16} aria-hidden="true" /><p>Recommendations do not authorize real-world action. The scenario expects an internal HTTP 403, but it is labeled expected—not observed—until the backend trace confirms it. An HTTP 200 workflow response and an internal HTTP 403 remain distinct.</p></div>
+        <div className="showcase-governance"><ShieldCheck size={16} aria-hidden="true" /><p>Recommendations do not authorize real-world action. The illustrative F11 example shows a denied action as simulated data only; it does not send an execution request or invent an HTTP status.</p></div>
       </section>
 
       <section className="section-block">
@@ -102,7 +102,7 @@ export function CapstoneShowcasePage({ onNavigate, stepResults, healthRequest, h
         <div className="showcase-integration-grid">
           <article className="panel showcase-integration-card"><span className="integration-icon"><Workflow size={18} aria-hidden="true" /></span><h3>Server-side API proxy</h3><p>Backend requests stay behind the Next.js proxy and use the server-configured backend URL. The browser does not call factory services directly.</p><code>GET /api/config · GET /api/health · POST /api/step/1–5</code></article>
           <article className="panel showcase-integration-card"><span className="integration-icon"><CircleCheck size={18} aria-hidden="true" /></span><h3>Inspectable responses</h3><p>Workflow details expose actual HTTP status, response body, duration, backend status, and trace fields when the service returns them.</p><button className="text-button" onClick={() => onNavigate("capstone-evidence")}>Open evidence and activity <ArrowRight size={14} aria-hidden="true" /></button></article>
-          <article className="panel showcase-integration-card"><span className="integration-icon"><ShieldCheck size={18} aria-hidden="true" /></span><h3>Human review boundary</h3><p>A disposition is chosen by a person and sent with the third workflow request. It is not approval to hire, assign, or execute.</p><button className="text-button" onClick={() => onNavigate("capstone-decision")}>Review the decision step <ArrowRight size={14} aria-hidden="true" /></button></article>
+          <article className="panel showcase-integration-card"><span className="integration-icon"><ShieldCheck size={18} aria-hidden="true" /></span><h3>Human review boundary</h3><p>A disposition is selected by a person and held in browser state. A live workflow may include it in step 3; simulation keeps it local. It never approves hiring, assignment, or execution.</p><button className="text-button" onClick={() => onNavigate("capstone-decision")}>Review the decision step <ArrowRight size={14} aria-hidden="true" /></button></article>
         </div>
       </section>
 
