@@ -415,6 +415,7 @@ h3 { color: #21374a; font-size: 15px; letter-spacing: -.25px; margin: 8px 0 4px;
   .theme-control { width: 35px; min-height: 34px; justify-content: center; padding: 0; }
   .theme-control > span { display: none; }
   .return-workspace-button { gap: 4px; font-size: 10px; }
+  .return-workspace-button span { display: none; }
   .topbar:has(.return-workspace-button) .topbar-workspace-label { display: none; }
   .search-field kbd { display: none; }
   .search-field input { font-size: 9px; }
@@ -2133,6 +2134,24 @@ html[data-theme="dark"] .button-dark:hover { background: #67d1db; }
 .scenario-hero, .guided-demo-hero { border-color: #d1e9ef; background: linear-gradient(110deg, #eaf5f9, #f8fbfd 68%, #e9f7f8); }
 .global-demo-banner { border-color: #d1e9ef; color: #315978; background: linear-gradient(90deg, #eaf5f9, #f8fbfd 60%, #e9f7f8); }
 .global-demo-banner strong { color: #07539b; background: #dceef4; }
+.guided-demo-copy p { color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+.demo-run-message { color: var(--text-secondary); font-size: 14px; line-height: 1.55; }
+.guided-step-copy strong { color: var(--text-primary); font-size: 14px; }
+.guided-step-copy small, .guided-step-status { color: var(--text-secondary); font-size: 12px; }
+.guided-step { min-height: 58px; }
+.guided-detail .panel-intro, .step-guidance { font-size: 14px; line-height: 1.6; }
+.api-details summary { font-size: 14px; }
+.capstone-final-summary { padding: 18px; }
+.capstone-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 0; }
+.capstone-summary-grid > div { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 13px; background: var(--surface-soft); }
+.capstone-summary-grid dt { color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+.capstone-summary-grid dd { margin: 6px 0 0; color: var(--text-primary); font-size: 14px; line-height: 1.55; }
+.capstone-summary-provenance { margin: 13px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+html[data-theme="dark"] .capstone-summary-grid > div { border-color: var(--line); background: var(--surface-soft); }
+
+@media (max-width: 760px) {
+  .capstone-summary-grid { grid-template-columns: 1fr; }
+}
 
 @media (max-width: 1200px) {
   .brand-lockup { width: auto; }

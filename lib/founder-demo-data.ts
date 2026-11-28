@@ -31,7 +31,7 @@ export const demoScenario = {
   qualificationClaim: "The team can consistently meet the 8-minute-per-case target while preserving required review.",
   assessment: "The claim is not established by this scenario fixture: the simulated observation is 9 minutes per case against an 8-minute target. This is not a certification or a live factory assessment.",
   recommendation: "Route the talent recommendation for human review. Do not execute a hire or assignment.",
-  expectedExecutionDenial: "HTTP 403 is the expected execution-denial outcome in this scenario. It is not an observed response; no request has been sent.",
+  expectedExecutionDenial: "SIMULATED example: an attempted execution is denied. No execution request is sent and no HTTP status is represented.",
   recognitionRecord: {
     reference: "SIM-REC-001",
     type: "Recognition",
@@ -56,5 +56,5 @@ export const scenarioSteps: { id: DemoStepId; title: string; subtitle: string; d
   { id: "F6", title: "F6 Performance", subtitle: "Team 2 · Performance", description: "Observe 9 minutes per case and make the 1-minute gap visible.", view: "capstone-F6" },
   { id: "decision", title: "Human Decision", subtitle: "Human disposition", description: "Choose a local demo disposition before proceeding downstream.", view: "capstone-decision" },
   { id: "F1", title: "F1 People Assurance", subtitle: "Team 1 · People Assurance", description: "Assess the simulated qualification claim against the finding.", view: "capstone-F1" },
-  { id: "F11", title: "F11 Talent", subtitle: "Team 1 · Talent Assurance & Marketplace", description: "Show the recommendation, expected denial, and Recognition fixture.", view: "capstone-F11" },
+  { id: "F11", title: "F11 Talent", subtitle: "Team 1 · Talent Assurance & Marketplace", description: "Show the recommendation, simulated denied-action example, and Recognition fixture.", view: "capstone-F11" },
 ]

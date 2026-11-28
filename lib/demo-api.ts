@@ -1,4 +1,4 @@
-import { scenarioSteps, type FactoryId } from "./founder-demo-data"
+import { demoScenario, getHumanDispositionLabel, scenarioSteps, type FactoryId, type HumanDisposition } from "./founder-demo-data"
 
 export type JsonObject = Record<string, unknown>
 
@@ -19,6 +19,72 @@ export type StepExecutionResult = {
   payload: JsonObject | null
   successful: boolean
   backendStatus: string
+  source: "LIVE" | "SIMULATED"
+}
+
+export type DemoConnectionMode = "checking" | "live" | "simulated"
+
+export function createIllustrativeStepResult(index: number, state: JsonObject, disposition: HumanDisposition | null): StepExecutionResult {
+  const decision = disposition ?? (typeof state.humanDecision === "string" ? state.humanDecision as HumanDisposition : null)
+  const stepData: JsonObject[] = [
+    {
+      factory: "F4",
+      objective: demoScenario.objective,
+      baselineMinutesPerCase: demoScenario.baselineMinutes,
+      targetMinutesPerCase: demoScenario.targetMinutes,
+      status: "Illustrative project definition",
+    },
+    {
+      factory: "F6",
+      baselineMinutesPerCase: demoScenario.baselineMinutes,
+      targetMinutesPerCase: demoScenario.targetMinutes,
+      observedMinutesPerCase: demoScenario.observedMinutes,
+      performanceGapMinutesPerCase: demoScenario.observedMinutes - demoScenario.targetMinutes,
+      status: "Illustrative performance comparison",
+    },
+    {
+      humanDecision: decision,
+      humanDecisionLabel: getHumanDispositionLabel(decision),
+      savedIn: "Browser workflow state only",
+      status: "Illustrative human decision",
+    },
+    {
+      factory: "F1",
+      qualificationClaim: demoScenario.qualificationClaim,
+      assessment: demoScenario.assessment,
+      humanDecision: getHumanDispositionLabel(decision),
+      status: "Illustrative assessment; no official assurance gate evaluated",
+    },
+    {
+      factory: "F11",
+      recommendation: demoScenario.recommendation,
+      executionAttempt: {
+        outcome: "SIMULATED_DENIED",
+        explanation: "Illustrative safety example only. No execution request was sent.",
+      },
+      recognitionRecord: demoScenario.recognitionRecord,
+      status: "Illustrative talent recommendation",
+    },
+  ]
+  const step = scenarioSteps[index]
+  const payload = stepData[index] ?? { status: "Illustrative response unavailable" }
+  const request: ApiRequestResult = {
+    method: "POST",
+    path: `/illustrative/step/${index + 1}`,
+    httpStatus: null,
+    upstreamResponded: false,
+    ok: true,
+    durationMs: 0,
+    requestedAt: new Date().toISOString(),
+    payload,
+  }
+  return {
+    request,
+    payload,
+    successful: true,
+    backendStatus: step?.title ? `SIMULATED · ${step.title}` : "SIMULATED · Illustrative response",
+    source: "SIMULATED",
+  }
 }
 
 export type DemoActivityItem = {
@@ -38,7 +104,7 @@ export function getDemoActivity(
 
   for (const [index, result] of Object.entries(stepResults)) {
     const step = scenarioSteps[Number(index)]
-    if (result && step) {
+    if (result && step && result.source === "LIVE") {
       activity.push({
         id: `step-${index}`,
         label: `Workflow · ${step.title.replace(/^F\d+ /, "")}`,
