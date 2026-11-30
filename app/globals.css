@@ -2098,8 +2098,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 ::selection { background: #cdeff2; color: #062b63; }
 
 .sidebar { background: linear-gradient(165deg, #062b63 0%, #031c45 100%); }
-.brand-lockup { width: 100%; height: auto; justify-content: center; padding: 0; border-radius: 12px; }
-.brand-logo { display: block; width: 100%; max-width: 198px; height: auto; aspect-ratio: 1; border-radius: 12px; background: #fff; object-fit: contain; }
+.brand-lockup { width: 100%; height: auto; justify-content: flex-start; gap: 9px; padding: 0 9px; border-radius: 10px; }
+.brand-logo { display: block; width: 34px; height: 34px; flex: 0 0 auto; object-fit: contain; filter: brightness(1.16) saturate(1.08); }
+.brand-name { color: #f7fbfc; font-size: 16px; font-weight: 750; letter-spacing: .08em; }
+.mobile-brand-logo { display: block; width: 34px; height: 34px; flex: 0 0 auto; object-fit: contain; }
+.mobile-brand-name { color: var(--ink); font-size: 16px; font-weight: 750; letter-spacing: .08em; }
 .workspace-switcher { margin-top: 19px; }
 .workspace-avatar, .profile-avatar, .top-avatar { color: #07539b; background: #e0f5f8; }
 .brand-mark span, .brand-mark span:nth-child(1), .brand-mark span:nth-child(2), .brand-mark span:nth-child(3) { background: var(--teal); }
@@ -2117,7 +2120,7 @@ html[data-theme="dark"] .button-dark:hover { background: #67d1db; }
 .text-button, .activity-all, .row-action, .linked-factory { color: #007f98; }
 .text-button:hover, .activity-all:hover, .row-action:hover, .linked-factory:hover { color: #00577c; }
 .mobile-nav button.selected { color: #07539b; border-color: #9bdde4; background: #e7f7f9; }
-.mobile-brand-logo { display: block; width: 48px; height: 48px; border-radius: 8px; background: #fff; object-fit: contain; }
+.mobile-brand-logo { display: block; width: 34px; height: 34px; flex: 0 0 auto; object-fit: contain; }
 .metric-card:nth-child(3) { --metric-accent: #008fa8; --metric-wash: #e4f6f8; }
 .metric-card:nth-child(4) { --metric-accent: #367eaa; --metric-wash: #edf5fa; }
 .factory-card.factory-purple { --factory-accent: #07539b; --factory-tint: #e7f1f8; }
@@ -2182,11 +2185,20 @@ html[data-theme="dark"] .capstone-summary-grid .summary-objective, html[data-the
 
 @media (max-width: 1200px) {
   .brand-lockup { width: auto; }
-  .brand-logo { width: 42px; border-radius: 8px; }
+  .brand-logo { width: 42px; height: 42px; }
 }
 
 @media (max-width: 620px) {
-  .mobile-brand-logo { width: 42px; height: 42px; }
+  .mobile-brand-logo { width: 32px; height: 32px; }
+  .mobile-brand-name { font-size: 13px; letter-spacing: .04em; }
+  .topbar { gap: 4px; }
+  .topbar-actions { gap: 3px; }
+  .search-field { width: min(16vw, 72px); }
+  .demo-explorer-trigger { gap: 4px; padding: 0 5px; font-size: 9px; }
+}
+
+@media (max-width: 380px) {
+  .mobile-brand-name { display: none; }
 }
 
 .button-outline { border-color: #d3e0e9; color: #38546d; }

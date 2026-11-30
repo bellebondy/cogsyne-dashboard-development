@@ -3,25 +3,12 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Cogsyne AI — AI Transformation Assurance',
-  description: 'Plan AI initiatives, organize assurance evidence, and make informed decisions with Cogsyne AI.',
+  title: 'COMRADII — AI Transformation Assurance',
+  description: 'Plan AI initiatives, organize assurance evidence, and make informed decisions with COMRADII.',
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: '/comradii-logo.png',
+    apple: '/comradii-logo.png',
   },
 }
 
