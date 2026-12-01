@@ -2256,94 +2256,44 @@ html[data-theme="dark"] .from-user .franklin-message-bubble { border-color: #315
 html[data-theme="dark"] .franklin-send-button { color: #071a2b; background: #3bc2d0; }
 html[data-theme="dark"] .franklin-send-button:hover:not(:disabled) { background: #67d1db; }
 
-.cheesecake-demo-page { gap: 11px; }
+.cheesecake-demo-page { gap: clamp(12px, 1.7vh, 20px); }
 .cheesecake-demo-page .detail-heading { align-items: center; }
 .cheesecake-demo-page .detail-heading h1 { max-width: 780px; font-size: clamp(26px, 3vw, 36px); line-height: 1.15; text-wrap: balance; }
 .cheesecake-demo-page .detail-heading .page-subtitle { max-width: 780px; font-size: 14px; line-height: 1.45; }
-.illustrative-disclaimer { align-items: center; border-color: #b9dce7; border-radius: 12px; padding: 10px 14px; color: var(--text-primary); background: #eaf5f9; font-size: 13px; line-height: 1.45; }
+.illustrative-disclaimer { align-items: center; gap: 8px; border-color: #b9dce7; border-radius: 10px; padding: 7px 10px; color: var(--text-secondary); background: #eaf5f9; font-size: 12px; line-height: 1.4; }
 .illustrative-disclaimer strong { color: var(--navy); }
 .illustrative-disclaimer svg { color: #007f98; }
-.guided-demo-progress { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.guided-demo-stage-link { justify-content: center; min-height: 58px; border-radius: 10px; padding: 8px 10px; }
-.guided-demo-stage-link > span { color: #007f98; font-size: 10px; font-weight: 700; line-height: 1.2; letter-spacing: .04em; }
-.guided-demo-stage-link b { font-size: 13px; line-height: 1.3; }
-.guided-demo-stage-link.active { border-color: var(--navy); color: var(--navy); background: #eaf5f9; box-shadow: inset 0 0 0 1px var(--navy); }
-.guided-demo-stage-link:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
-.journey-progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: var(--line); }
-.journey-progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--teal); transition: width .25s ease; }
-.guided-demo-content.presentation-step { border-color: var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 30px); }
-.presentation-step .guided-demo-content-header { gap: 14px; padding-bottom: 17px; }
-.presentation-step .guided-demo-content-header h2 { font-size: clamp(23px, 3vw, 31px); line-height: 1.2; }
-.presentation-step .guided-demo-content-icon { width: 48px; height: 48px; border-radius: 12px; color: var(--navy); background: #e7f1f8; }
-.presentation-step .guided-demo-stage-count { font-size: 14px; font-weight: 650; }
-.presentation-step-copy { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(230px, .8fr); align-items: start; gap: 18px; padding: 22px 0 18px; }
-.presentation-narration { margin: 0; color: var(--text-primary); font-size: clamp(17px, 1.8vw, 21px); font-weight: 550; line-height: 1.55; }
-.presentation-why { border-left: 3px solid var(--teal); padding: 2px 0 2px 15px; }
-.presentation-why strong { color: var(--navy); font-size: 14px; }
-.presentation-why p { margin: 5px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.55; }
-.presentation-chip-row { display: flex; flex-wrap: wrap; gap: 9px; padding: 0 0 20px; }
-.presentation-chip-row span { border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; color: var(--text-primary); background: var(--surface-soft); font-size: 14px; font-weight: 600; }
-.presentation-distinction { display: flex; flex-direction: column; gap: 5px; border: 1px solid #b9dce7; border-radius: 11px; padding: 15px 17px; color: var(--text-primary); background: #eaf5f9; font-size: 15px; line-height: 1.55; }
-.presentation-distinction strong { color: var(--navy); font-size: 16px; }
-.presentation-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 18px; }
-.presentation-card-grid.four-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.presentation-card-grid article { min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 15px; background: var(--surface-soft); }
-.presentation-card-grid article strong { color: var(--navy); font-size: 15px; line-height: 1.4; }
-.presentation-card-grid article p { margin: 7px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
-.presentation-card-grid article ul { display: flex; flex-direction: column; gap: 7px; margin: 9px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
-.presentation-card-grid.risk-area-grid article { border-top: 3px solid var(--teal); }
-.presentation-footnote { margin: 0 0 18px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-.guided-demo-navigation { align-items: center; margin-top: 0; padding-top: 17px; }
-.presentation-nav-button { min-height: 46px; gap: 9px; padding-inline: 17px; font-size: 15px; font-weight: 650; }
-.journey-completion { border-radius: 14px; padding: clamp(18px, 2.5vw, 26px); }
-.journey-completion-heading { display: flex; align-items: center; gap: 16px; padding-bottom: 21px; }
-.journey-completion-icon { display: grid; place-items: center; width: 54px; height: 54px; flex: 0 0 auto; border-radius: 14px; color: var(--navy); background: #e7f1f8; }
-.journey-completion-heading h2 { margin: 4px 0; color: var(--text-primary); font-size: clamp(25px, 3vw, 34px); line-height: 1.2; }
-.journey-completion-heading p { margin: 0; color: var(--text-secondary); font-size: 15px; line-height: 1.5; }
-.journey-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.journey-summary-grid article { border: 1px solid var(--line); border-radius: 11px; padding: 15px 17px; background: var(--surface-soft); }
-.journey-summary-grid article > span { color: #007f98; font-size: 12px; font-weight: 750; letter-spacing: .045em; }
-.journey-summary-grid article p { margin: 6px 0 0; color: var(--text-primary); font-size: 15px; line-height: 1.5; }
-.journey-next-decision { margin-top: 14px; border: 1px solid #b9dce7; border-radius: 11px; padding: 16px 18px; background: #eaf5f9; }
-.journey-next-decision strong { color: var(--navy); font-size: 16px; }
-.journey-next-decision p { margin: 6px 0 0; color: var(--text-primary); font-size: 15px; line-height: 1.55; }
-.journey-completion .presentation-footnote { margin: 13px 0 0; }
-.journey-completion-actions { margin-top: 18px; padding-right: 68px; }
-.journey-completion-actions .presentation-nav-button { flex: 0 0 auto; }
-.demo-disclaimer-bottom { align-items: center; font-size: 13px; line-height: 1.5; }
+.cheesecake-progress-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.cheesecake-progress-meta > span:first-child { color: var(--navy); font-variant-numeric: tabular-nums; }
+.cheesecake-progress { height: 7px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.cheesecake-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--teal); transition: width .25s ease; }
+.cheesecake-slide { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-height: clamp(360px, 54vh, 620px); border-color: var(--line); border-radius: 16px; padding: clamp(24px, 5vw, 64px); }
+.cheesecake-slide-content { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 2.6vh, 26px); text-align: center; }
+.cheesecake-slide-icon { display: grid; place-items: center; width: clamp(68px, 8vw, 92px); height: clamp(68px, 8vw, 92px); flex: 0 0 auto; border-radius: 22px; color: var(--navy); background: #e7f1f8; }
+.cheesecake-slide-content h2 { max-width: 1000px; margin: 0; color: var(--text-primary); font-size: clamp(38px, 6.6vw, 82px); font-weight: 700; line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+.cheesecake-slide-content > p { max-width: 950px; margin: 0; color: var(--text-primary); font-size: clamp(19px, 2.5vw, 29px); line-height: 1.5; text-wrap: balance; }
+.cheesecake-slide-content > p.cheesecake-complete-note { color: var(--text-secondary); font-size: clamp(14px, 1.4vw, 17px); }
+.cheesecake-navigation { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 20px; }
+.cheesecake-nav-button { min-height: 48px; gap: 9px; padding-inline: 18px; font-size: 15px; font-weight: 650; }
+.cheesecake-complete .cheesecake-slide-icon { color: #007f98; }
 
-html[data-theme="dark"] .illustrative-disclaimer, html[data-theme="dark"] .scenario-intro, html[data-theme="dark"] .guided-demo-content.presentation-step, html[data-theme="dark"] .journey-completion { border-color: var(--line); background: var(--surface); }
-html[data-theme="dark"] .illustrative-disclaimer strong, html[data-theme="dark"] .scenario-intro h2, html[data-theme="dark"] .presentation-step .guided-demo-content-header h2, html[data-theme="dark"] .presentation-why strong, html[data-theme="dark"] .presentation-distinction strong, html[data-theme="dark"] .presentation-card-grid article strong, html[data-theme="dark"] .journey-completion-heading h2, html[data-theme="dark"] .journey-next-decision strong { color: var(--text-primary); }
-html[data-theme="dark"] .scenario-intro-icon, html[data-theme="dark"] .presentation-step .guided-demo-content-icon, html[data-theme="dark"] .journey-completion-icon { color: #a6e5ea; background: #17384a; }
-html[data-theme="dark"] .presentation-distinction, html[data-theme="dark"] .journey-next-decision { border-color: #32576b; background: #183748; }
-html[data-theme="dark"] .presentation-card-grid article, html[data-theme="dark"] .journey-summary-grid article, html[data-theme="dark"] .presentation-chip-row span { border-color: var(--line); background: var(--surface-soft); }
-html[data-theme="dark"] .journey-next-decision p { color: var(--text-primary); }
-
-@media (max-width: 1050px) {
-  .guided-demo-progress { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .presentation-card-grid.four-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+html[data-theme="dark"] .illustrative-disclaimer, html[data-theme="dark"] .cheesecake-slide { border-color: var(--line); background: var(--surface); }
+html[data-theme="dark"] .illustrative-disclaimer strong, html[data-theme="dark"] .cheesecake-progress-meta > span:first-child { color: var(--text-primary); }
+html[data-theme="dark"] .cheesecake-slide-icon { color: #a6e5ea; background: #17384a; }
+html[data-theme="dark"] .cheesecake-complete .cheesecake-slide-icon { color: #a6e5ea; }
 
 @media (max-width: 700px) {
   .cheesecake-demo-page .detail-heading { align-items: flex-start; flex-direction: column; }
   .cheesecake-demo-page .detail-heading .page-subtitle { font-size: 14px; }
-  .illustrative-disclaimer { align-items: flex-start; font-size: 13px; }
-  .scenario-intro { align-items: flex-start; padding: 15px; }
-  .guided-demo-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .guided-demo-stage-link { min-height: 58px; }
-  .presentation-step-copy { grid-template-columns: 1fr; gap: 12px; padding: 18px 0; }
-  .presentation-card-grid, .journey-summary-grid { grid-template-columns: 1fr; }
-  .presentation-card-grid.four-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .guided-demo-navigation { align-items: stretch; }
-  .presentation-nav-button { justify-content: center; flex: 1; padding-inline: 10px; }
-  .journey-completion-heading { align-items: flex-start; }
-  .journey-completion-actions { flex-direction: column; align-items: stretch; padding-right: 52px; }
-  .journey-completion-actions .presentation-nav-button { width: 100%; }
+  .illustrative-disclaimer { align-items: flex-start; font-size: 12px; }
+  .cheesecake-slide { min-height: clamp(350px, 54vh, 500px); padding: 24px; }
+  .cheesecake-navigation { gap: 10px; }
+  .cheesecake-nav-button { justify-content: center; flex: 1; padding-inline: 12px; }
 }
 
 @media (max-width: 420px) {
-  .presentation-card-grid.four-columns { grid-template-columns: 1fr; }
-  .presentation-chip-row { flex-direction: column; align-items: flex-start; }
-  .guided-demo-content-header { align-items: flex-start; flex-wrap: wrap; }
-  .presentation-step .guided-demo-stage-count { width: 100%; margin-left: 62px; }
+  .cheesecake-progress-meta { font-size: 12px; }
+  .cheesecake-slide-content h2 { font-size: clamp(36px, 10vw, 48px); }
+  .cheesecake-navigation { gap: 8px; }
+  .cheesecake-nav-button { padding-inline: 10px; }
 }
